@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "cors": "^2.8.5",
+    "node-ssh": "^13.2.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "scripts": {
+    "scanner": "node scanner-api.js",
+    "frontend": "next dev",
+    "dev": "concurrently \"npm run scanner\" \"npm run frontend\""
+  }
+}

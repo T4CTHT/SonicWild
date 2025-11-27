@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatakX User Interface</title>
+    <link rel="stylesheet" href="../css/index.css">
+</head>
+<body>
+    <header id="deviceHeader">Loading...</header>
+    <div id="sidebar" class="sidebar">
+        <h1>Log in to Mic-Array</h1>
+        <div class="form-group">
+            <label for="ipAddress">Mic-IP Address:</label>
+            <input list="ipAddresses" id="ipAddress">
+            <datalist id="ipAddresses">
+                <!-- Options will be populated dynamically -->
+            </datalist>
+        </div>
+        <div class="form-group">
+            <label for="userId">User ID:</label>
+            <input list="userIds" id="userId">
+            <datalist id="userIds">
+                <!-- Options will be populated dynamically -->
+            </datalist>
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password">
+        </div>
+        <button id="SyncDevicesBtn">ClickToSync</button>
+
+        <h1>Recorder Settings</h1>
+        <div class="form-group">
+            <label for="projectName">Project Name:</label>  
+            <input type="text" id="projectName" required>
+        </div>
+        <div class="form-group">
+            <label for="deviceId">Device ID:</label>
+            <input type="text" id="deviceId" required>
+        </div>
+        <div class="form-group">
+            <label for="recordMin">Record Time (Mins):</label>
+            <input type="number" id="recordMin" min="0" max="99" required>
+        </div>
+        <div class="form-group">
+            <label for="pauseMin">Pause Time (Mins):</label>
+            <input type="number" id="pauseMin" min="0" max="99" required>
+        </div>
+        <div class="form-group">
+            <label for="wakeTime">Wake Time (hh:mm):</label>
+            <input type="text" id="wakeTime" pattern="^([01]\d|2[0-3]):([0-5]\d)$" required>
+        </div>
+        <div class="form-group">
+            <label for="sleepTime">Sleep Time (hh:mm):</label>
+            <input type="text" id="sleepTime" pattern="^([01]\d|2[0-3]):([0-5]\d)$" required>
+        </div>
+        <button id="updateSettingsBtn">Update Settings</button>
+        <h3> Choose Filter..</h3>
+        <div id="filterControls">
+          <label>
+            <input type="radio" name="filter" value="0" checked> All
+          </label>
+          <label>
+            <input type="radio" name="filter" value="1"> 10_300
+          </label>
+          <label>
+            <input type="radio" name="filter" value="2"> 300_700
+          </label>
+          <label>
+            <input type="radio" name="filter" value="3"> 700_1.5K
+          </label>
+          <label>
+            <input type="radio" name="filter" value="4"> 1.5K_4K
+          </label>
+          <label>
+            <input type="radio" name="filter" value="5"> 4K_8K
+          </label>
+          <label>
+            <input type="radio" name="filter" value="6"> 8K_15K
+          </label>
+        </div>
+        
+        <h1>Visualizer Controls</h1>
+        <button id="startCommandBtn">Start Viewer: Forest-Mode</button>
+        <button id="startDockerViewBtn">Start Viewer: City-Mode</button>
+        <button id="stopCommandBtn">Stop ChatakX</button>
+        <button id="startArchiverViewBtn">Launch Archive Viewer</button>
+        <h2>Live Audio Streaming</h2>
+        <button id="startAudioStreamBtn">Stream Audio</button>
+        <button id="stopAudioStreamBtn">Stop Stream</button>
+        <p><br>
+        <br></p>
+  
+    </div>       
+
+    <div id="main">
+        <h2>Command Output:</h2>
+        <pre id="commandOutput"></pre>
+    </div>
+    <script src="../js/pi_commands_script.js"></script> 
+    <script src="../js/global_variables.js"defer></script> 
+</body>
+</html>

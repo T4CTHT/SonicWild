@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatakX-Visualize sound 3D</title>
+    <link rel="stylesheet" href="../css/sphere.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script type ="module" src="../js/sphere-plot.js"></script>
+    <script src="../js/socket-connection.js"></script>
+    <script src="../js/global_variables.js"defer></script>
+    
+    </head>
+<body>
+    <button id="headerButton" class="devicedetails-button">Loading...</button>
+    <button id="toggleButton">Viewing Options</button>
+    <div id="sidebar">
+        <h2>UI Controls</h2>
+        <!-- Checkbox Section -->
+        <div>
+            <label><input type="checkbox" id="plotPotentials" checked> Plot Potentials</label><br>
+            <label><input type="checkbox" id="plotAllSources" checked> Plot All Sources</label><br>
+        </div>
+        
+        <!-- Single Slider Section -->
+        <div class="slider-container">
+            <h3>Set-Mic-Sensitivity</h3>
+            <div class="scale-label">
+                <span>Quite</span>
+                <span>Loud</span>
+            </div>
+            <input type="range" id="micSensitivity" min="0" max="50" value="25">
+            <p class="slider-description">Only sounds "louder" than this will be plotted.</p>
+        </div>
+
+        <!-- Viewer Orientation Section -->
+        <div class="slider-container">
+            <label for="zRotation">Rotate Sphere:</label>
+            <input type="range" id="zRotation" min="0" max="360" value="0">
+            <label for="xRotation">Change Viewing Angle (X-axis):</label>
+            <input type="range" id="xRotation" min="0" max="90" value="60">
+            <label for="zoomSlider">Zoom Out:</label>
+            <input type="range" id="zoomSlider" min="1" max="5" value="2" step="1">
+        </div>
+    </div>
+
+    <button id="toggleLeftButton">Additional Views</button>
+
+<!-- Add the new left sidebar -->
+<div id="leftSidebar">
+  <ul id="trackLegendList" style="
+    font-family: Helvetica, sans-serif;
+    font-size: 14px;
+    list-style-type: none;
+    padding-left: 0;
+    margin-top: 8px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 4px;
+    padding: 8px;
+  "></ul>
+</div>
+
+</body>
+</html>

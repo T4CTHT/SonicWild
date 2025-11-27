@@ -1,0 +1,176 @@
+const TEST_POINTS = [
+  { lat: 12.946600, lng: 77.678250 },
+  { lat: 12.946550, lng: 77.678200 },
+  { lat: 12.946525, lng: 77.678275 },
+  { lat: 12.946575, lng: 77.678175 },
+  { lat: 12.946625, lng: 77.678225 },
+  { lat: 12.946500, lng: 77.678225 },
+  { lat: 12.946575, lng: 77.678275 },
+  { lat: 12.946575, lng: 77.678125 },
+  { lat: 12.946650, lng: 77.678175 },
+  { lat: 12.946525, lng: 77.678175 },
+  { lat: 12.946600, lng: 77.678300 },
+  { lat: 12.946550, lng: 77.678300 },
+  { lat: 12.946500, lng: 77.678275 },
+  { lat: 12.946650, lng: 77.678275 },
+  { lat: 12.946625, lng: 77.678125 },
+  { lat: 12.946525, lng: 77.678125 },
+  { lat: 12.946600, lng: 77.678100 },
+  { lat: 12.946550, lng: 77.678100 },
+  { lat: 12.946575, lng: 77.678325 },
+  { lat: 12.946575, lng: 77.678075 }
+];
+
+const barebonesTriangulation = (comboID, capsule,socket) => {
+  if (!global.triangulateDebug) return;
+
+  const state = global.kalmanComboState[comboID];
+  const isSuperWinner = state?.isSuperWinner;
+
+
+  // ⬇️ Original triangulation logic continues here if SuperWinner is present
+  const distance = (a, b) =>
+    Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2);
+
+  const averageCapsule = (track0, track1) => ({
+    x: (track0.x + track1.x) / 2,
+    y: (track0.y + track1.y) / 2,
+    z: (track0.z + track1.z) / 2
+  });
+
+  const scale = ({ x, y, z }, factor) => ({
+    x: x * factor,
+    y: y * factor,
+    z: z * factor
+  });
+
+  const midpoint = (a, b) => ({
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+    z: (a.z + b.z) / 2
+  });
+
+  const extractMicIP = (suffix) =>
+    Object.keys(global.micPositions).find(ip => ip.endsWith(suffix));
+
+  const [anchorSuffix, pair1Suffix, pair2Suffix] = comboID.split('_').map(part => part.split(':')[0]);
+
+  const anchorIP = extractMicIP(anchorSuffix);
+  const pair1IP = extractMicIP(pair1Suffix);
+  const pair2IP = extractMicIP(pair2Suffix);
+
+  const anchorPos = global.micPositions[anchorIP];
+  const pair1Pos = global.micPositions[pair1IP];
+  const pair2Pos = global.micPositions[pair2IP];
+
+  if (!anchorPos || !pair1Pos || !pair2Pos) {
+    console.warn(`⚠️ Missing mic positions for combo ${comboID}`);
+    return;
+  }
+
+  const d1 = distance(anchorPos, pair1Pos);
+  const d2 = distance(anchorPos, pair2Pos);
+  const d3 = distance(pair1Pos, pair2Pos);
+  const avgSeparation = (d1 + d2 + d3) / 3;
+  const scaleFactor = Math.min(3 * avgSeparation, 100);
+
+  const anchorAvg = averageCapsule(capsule.anchor.track0, capsule.anchor.track1);
+  const pair1Avg = averageCapsule(capsule.pair1.track0, capsule.pair1.track1);
+  const pair2Avg = averageCapsule(capsule.pair2.track0, capsule.pair2.track1);
+
+  const anchorScaled = scale(anchorAvg, scaleFactor);
+  const pair1Scaled = scale(pair1Avg, scaleFactor);
+  const pair2Scaled = scale(pair2Avg, scaleFactor);
+
+  const inter1 = midpoint(anchorScaled, pair1Scaled);
+  const inter2 = midpoint(anchorScaled, pair2Scaled);
+  const inter3 = midpoint(pair1Scaled, pair2Scaled);
+
+  const centroid = {
+    x: (inter1.x + inter2.x + inter3.x) / 3,
+    y: (inter1.y + inter2.y + inter3.y) / 3,
+    z: (inter1.z + inter2.z + inter3.z) / 3
+  };
+
+  const originIP = extractMicIP('84');
+  const origin = global.micPositions[originIP];
+
+  if (!origin) {
+    console.warn(`⚠️ Origin mic (suffix 84) not found`);
+    return;
+  }
+
+  const relative = {
+    x: centroid.x - origin.x,
+    y: centroid.y - origin.y,
+    z: centroid.z - origin.z
+  };
+
+  const latRad = origin.lat * Math.PI / 180;
+  const metersPerDegLat = 111320;
+  const metersPerDegLng = 111320 * Math.cos(latRad);
+
+  const deltaLat = relative.y / metersPerDegLat;
+  const deltaLng = relative.x / metersPerDegLng;
+
+  const estimatedLat = origin.lat + deltaLat;
+  const estimatedLng = origin.lng + deltaLng;
+
+  const latest = state?.history?.at(-1);
+  const coherence = latest?.coherence ?? 0;
+  const stdDevRelMag = latest?.stdDevRelMag ?? 0;
+
+  let confidenceLevel = 'Weak';
+  if (coherence >= 0.95 && stdDevRelMag <= 0.02) confidenceLevel = 'Strong';
+  else if (coherence >= 0.85 && stdDevRelMag <= 0.05) confidenceLevel = 'Medium';
+
+  const radius = Math.max(3, Math.min(100, 100 * stdDevRelMag));
+
+  console.log(`🧭 Barebones Triangulation for ${comboID}`);
+  console.log(`→ Scale factor: ${scaleFactor.toFixed(2)} (avg sep = ${avgSeparation.toFixed(2)})`);
+  console.log(`→ Centroid (scaled): x=${centroid.x.toFixed(2)}, y=${centroid.y.toFixed(2)}, z=${centroid.z.toFixed(2)}`);
+  console.log(`→ Relative to mic ${originIP}: dx=${relative.x.toFixed(2)}, dy=${relative.y.toFixed(2)}, dz=${relative.z.toFixed(2)}`);
+  console.log(`🗺️ Estimated Lat/Lng: lat=${estimatedLat.toFixed(6)}, lng=${estimatedLng.toFixed(6)}`);
+  console.log(`🎯 Confidence: ${confidenceLevel}, Radius: ${radius.toFixed(2)}m`);
+
+  socket.emit('triangulatedPosition', {
+  comboID,
+  lat: estimatedLat,
+  lng: estimatedLng,
+  timestamp: Date.now(),
+  status: 'SuperWinner',
+  coherence,
+  stdDevRelMag,
+  radius,
+  confidenceLevel,
+  originIP
+  });
+
+  console.log('✅ Emitted triangulatedPosition to frontend');
+};
+
+  const emitFallbackTestPoints = (socket) => {
+    console.log("📡 Emitting fallback test data...");
+    TEST_POINTS.forEach((point, index) => {
+      socket.emit('triangulatedPosition', {
+        comboID: `TEST_${index}`,
+        lat: point.lat,
+        lng: point.lng,
+        timestamp: Date.now(),
+        status: 'Fallback',
+        coherence: 0.9,
+        stdDevRelMag: 0.02,
+        radius: 25,
+        confidenceLevel: 'Strong',
+        originIP: '192.168.0.84'
+      });
+    });
+  };
+
+module.exports = {
+  barebonesTriangulation,
+  emitFallbackTestPoints
+};
+//setInterval(() => {
+ // emitFallbackTestPoints();
+//}, 1000);

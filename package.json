@@ -1,0 +1,44 @@
+{
+  "name": "ChatakX_Visualizer",
+  "version": "1.0.0",
+  "description": "Chatak UI Lite Application",
+  "main": "server.js",
+  "bin": {
+    "ChatakX_Visualizer": "./server.js"
+  },
+  "scripts": {
+    "start": "node ./server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.12.2",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "mathjs": "^14.8.1",
+    "node-ssh": "^13.2.1",
+    "os": "^0.1.2",
+    "os-utils": "0.0.14",
+    "path-browserify": "^1.0.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
+  },
+  "pkg": {
+    "targets": [
+      "node18-win-x64"
+    ],
+    "outputPath": "./build",
+    "assets": [
+      "config/**/*",
+      "public/**/*"
+    ],
+    "scripts": [
+      "chatak_ui.js"
+    ],
+    "dependencies": {
+      "node-ssh": "node_modules/node-ssh/**/*"
+    }
+  }
+}

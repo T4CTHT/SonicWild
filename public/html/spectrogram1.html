@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Live Spectrogram Viewer</title>
+  <link rel="stylesheet" href="/css/spectrogram.css" />
+</head>
+<body>
+  <h1>Live Spectrogram Viewer</h1>
+  <div id="status">Waiting for stream...</div>
+  <canvas id="spectrogramCanvas" width="1000" height="350"></canvas>
+
+  <!-- 🔧 IP injection block -->
+  <script>
+    /*__INJECT_STREAM_IP__*/
+  </script>
+
+  <!-- 🔧 Load client AFTER IP is injected -->
+  <script type="module" src="/js/client.js"></script>
+</body>
+</html>

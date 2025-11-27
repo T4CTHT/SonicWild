@@ -1,0 +1,10 @@
+**/node_modules/
+**/*.mp4
+**/*.wav
+**/*.zip
+**/*.tar
+**/*.log
+**/*.txt
+.DS_Store
+.env
+vtlivesgram/
